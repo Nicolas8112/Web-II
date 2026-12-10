@@ -1,0 +1,7 @@
+import app from './app.js';
+
+const PUERTO = process.env.PORT ?? 4000;
+
+app.listen(PUERTO, () => {
+  console.log(`CampusEats API en http://localhost:${PUERTO}`);
+});

@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  CLIENTE
+  ADMIN
+}
+
+enum EstadoPedido {
+  RECIBIDO
+  PREPARANDO
+  LISTO
+  ENTREGADO
+  CANCELADO
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  nombre       String
+  email        String   @unique
+  passwordHash String
+  rol          Rol      @default(CLIENTE)
+  creadoEn     DateTime @default(now())
+  pedidos      Pedido[]
+  telefono String?
+}
+
+model Producto {
+  id         Int          @id @default(autoincrement())
+  nombre     String       @unique
+  precio     Int
+  stock      Int          @default(0)
+  categoria  String?
+  disponible Boolean      @default(true)
+  creadoEn   DateTime     @default(now())
+  items      PedidoItem[]
+  imagenUrl String?
+}
+
+model Pedido {
+  id        Int          @id @default(autoincrement())
+  estado    EstadoPedido @default(RECIBIDO)
+  total     Int
+  creadoEn  DateTime     @default(now())
+  usuarioId Int
+  usuario   Usuario      @relation(fields: [usuarioId], references: [id])
+  items     PedidoItem[]
+}
+
+model PedidoItem {
+  id             Int      @id @default(autoincrement())
+  cantidad       Int
+  precioUnitario Int
+  pedidoId       Int
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id])
+  productoId     Int
+  producto       Producto @relation(fields: [productoId], references: [id])
+}
